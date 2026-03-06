@@ -253,26 +253,26 @@ This design satisfies:
 
 ```mermaid
 flowchart TD
-    Client[[Client (CLI / Browser)]]
+    Client["Client (CLI / Browser)"]
 
     subgraph Backend["FastAPI Backend"]
-        A[POST /sessions] -->|create| B[ReasoningOrchestrator]
-        B -->|plan| LLM[LLMService (mock)]
-        B -->|execute tools| Tools[ToolRegistry (mock)]
-        B -->|update state| Store[StateStore (Redis)]
-        B -->|publish status| Pub[Redis Pub/Sub]
+        A["POST /sessions"] -->|create| B["ReasoningOrchestrator"]
+        B -->|plan| LLM["LLMService (mock)"]
+        B -->|execute tools| Tools["ToolRegistry (mock)"]
+        B -->|update state| Store["StateStore (Redis)"]
+        B -->|publish status| Pub["Redis Pub/Sub"]
 
         subgraph ThinkingLoop["Thinking Loop"]
-            B2[Orchestrator _thinking_loop]
+            B2["Orchestrator _thinking_loop"]
             B2 -->|read state| Store
             B2 -->|generate_thought| LLM
-            B2 -->|validate| Guard[ThinkingValidator]
+            B2 -->|validate| Guard["ThinkingValidator"]
             Guard -->|append_thinking| Store
             Guard -->|publish thoughts| Pub
         end
 
-        C[GET /sessions/{id}] --> Store
-        D[GET /sessions/{id}/stream] --> Store
+        C["GET /sessions/{id}"] --> Store
+        D["GET /sessions/{id}/stream"] --> Store
         D --> Pub
     end
 
